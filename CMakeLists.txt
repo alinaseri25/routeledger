@@ -63,6 +63,9 @@ elseif(ANDROID)
         QT_ANDROID_VERSION_CODE "${VERSION_CODE}"
     )
 elseif(UNIX AND NOT ANDROID)
+    set_target_properties(RouteLedger PROPERTIES
+        OUTPUT_NAME "Route Ledger"
+    )
 endif()
 
 
