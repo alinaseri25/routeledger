@@ -2,13 +2,13 @@ RouteLedger — Project Roadmap
 A collaborative working document for human developers and AI agents. This document serves as the reference for definitive decisions, target architecture, execution order, and definition of done.
 Status: Initial planning baseline; existing files and code in the workspace were not available for review. Items not yet decided are marked with "Decision needed" and should not be silently guessed.
 1. Product Goal
-RouteLedger is a local desktop application for recording and reviewing trips and related expenses, and analyzing the recorded data. Implementation priorities:
+RouteLedger is a local application for desktop and Android for recording and reviewing trips and related expenses, and analyzing the recorded data. Implementation priorities:
 Reliable and searchable data logging with local SQLite storage.
-Smooth desktop interface with Qt Quick/QML.
+Qt Quick/QML interfaces suited to desktop and Android.
 Normalized and maintainable data model.
 Meaningful reports and analysis based on valid data.
 Proper time and date management independent of local display.
-Version 1 Scope: Single-user desktop application with a local database. Cloud sync, user accounts/login, multi-user support, and server-side service are out of the approved scope unless explicitly added later.
+Version 1 Scope: Both desktop and Android releases are required. Each installation serves one user and stores data in a local SQLite database. Cloud sync, user accounts/login, multi-user support, and server-side service are out of the approved scope unless explicitly added later.
 2. Definitive Decisions
 TopicDecisionLanguageC++20User InterfaceQt 6 and Qt Quick/QMLDatabaseLocal SQLiteBuild SystemCMakeTime StorageInteger int64, seconds from Unix epoch in UTCDatabase Derived ColumnsUse generated columns for derived values that are definitively and stably defined in SQLLocal Date and CalendarConversion, local display, and Jalali handled in the application layer; stored reference time remains UTCRelational Design3NF schema; avoid unjustified data duplication and define explicit relations/constraintsAnalysisSupport for views and analytical reports, with testable logic and a clear boundary between query and UI
 Time and Date Contract
@@ -79,7 +79,7 @@ RouteLedger/
 - Define the data migration path and failure/rollback behavior prior to destructive changes.
 - The application must report locked file paths, invalid paths, full disks, DB corruption, and migration failures in a controlled manner.
 - Input data must be stored using prepared statements; queries must not be constructed by concatenating input strings.
-- Backup/export and its file format still require product decisions. Until a policy is determined, copy the DB file using a temporary file or SQLite-compatible backup tools; a simple copy during active writing does not guarantee a valid backup.
+- A later milestone must support creating and restoring a consistent database backup and moving the database between installations, including desktop to Android and Android to desktop. The format, workflow, and supported schema versions remain open. Copying a database file during active writes does not guarantee a valid backup.
 
 ## 5. Analysis and Reports
 
@@ -180,7 +180,7 @@ The order of stages intentionally respects dependencies. Each stage is not consi
 ### Phase 5 — Local Date and Jalali
 
 **Tasks**
-- Define the conversion API for UTC, local time, and Jalali.
+- Use the existing `QtLibraries/JalaliDate` library (class `QDATEJALALI`) for Gregorian/Jalali calendar conversion in the application layer. Integration is planned for this phase. Keep timezone conversion separate: the library works with calendar dates, while storage uses UTC seconds.
 - Add local date input/display in forms and filters.
 - Review locale, RTL, digits, and day/month boundaries.
 
@@ -206,7 +206,7 @@ The order of stages intentionally respects dependencies. Each stage is not consi
 
 **Tasks**
 - Handle corrupted/locked DB files, migration failures, and insufficient space.
-- Determine and implement backup/restore and data retention policies, if domain-approved.
+- Implement backup, restore, and database transfer in the planned later milestone. Verify that a backup made on each platform restores on the other with the same trips, expenses, and timestamps. Data retention policy remains open.
 - Package for target platforms, including icons/metadata and versioning.
 - Provide installation, quick start, and troubleshooting guides.
 
@@ -226,6 +226,8 @@ The order of stages intentionally respects dependencies. Each stage is not consi
 - Logs should be sufficient for debugging, but must not unnecessarily log personal user input.
 
 ## 9. AI Agents and Developers Guide
+
+The project owner writes the code by default. Agents must obtain the owner's explicit permission before changing any code and may edit only the parts the owner specifies. A roadmap task or a request to inspect code does not grant permission to implement it. If an agent finds a problem outside the requested edits, report it to the owner and leave the code unchanged.
 
 ### Before Making Changes
 
@@ -256,16 +258,16 @@ The order of stages intentionally respects dependencies. Each stage is not consi
 
 | Topic | Status / Required Action |
 |---|---|
-| Release platforms | Needs determination; CMake/Qt version and packaging depend on it |
+| Release platforms | Desktop and Android are confirmed for v1; desktop operating systems and minimum supported OS versions remain open |
 | Minimum Qt 6 and SQLite version | Needs determination and stabilization in CI/README |
 | Final entities and fields | Requires RouteLedger's actual terminology and workflows |
 | Currency, multi-currency, and amount precision | Requires a decision prior to the expense schema |
 | Report timezone | Device timezone or fixed user preference; needs a decision |
-| Backup/export method and format | Requires scope and UX decision |
+| Backup, restore, and database transfer | Required later; format, compatibility policy, and user workflow remain open |
 | Hard delete, soft delete, and retention | Needs a decision based on recovery and reporting requirements |
 | Default language/locale and user preferences | Needs a decision; Jalali in the application layer is definite |
 | V1 charts and metrics | To be prioritized after defining primary product analytical questions |
-| Packaging/auto-update | Out of the current approved plan; separate ADR needed if required |
+| Release packaging / auto-update | Installable desktop and Android releases are required; auto-update remains out of scope |
 
 For any decision that affects stored data or version compatibility, record a short ADR: Context, Options, Decision, Consequences, and Date. Update this roadmap as phases are completed, documenting finished items with the date/change link.
 
