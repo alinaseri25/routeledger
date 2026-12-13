@@ -166,6 +166,13 @@ The order of stages intentionally respects dependencies. Each stage is not consi
 
 ### Phase 4 — Core UI Flows
 
+Approved trip entry and arrival flow:
+
+1. Record the main origin and destination. For each event, enter its time, its location or a short description, and the activity beginning there. A leg runs between consecutive events; its duration comes from their timestamps. Arrival ends the last leg.
+2. Record any itemized expenses against the leg where they occurred. A free leg needs no expense entry.
+3. When the user checks “Arrived at destination”, show the subtotal of all leg expenses, including zero if none were recorded. Then allow an optional additional amount for costs not already entered.
+4. Show the final trip cost as the itemized subtotal plus the additional amount (zero if left blank). For example, two 3,000-toman fares with no extra total 6,000 toman. A car trip with no itemized expenses and 20,000 toman entered at arrival totals 20,000 toman.
+
 **Tasks**
 - Build the app shell and navigation routes.
 - Implement the approved create/edit form, list, details, and search/filter views.
@@ -227,7 +234,13 @@ The order of stages intentionally respects dependencies. Each stage is not consi
 
 ## 9. AI Agents and Developers Guide
 
+**Rule 1 — English-only source.** Use English for all identifiers, source strings, and code comments in every language, including C++, QML, Kotlin, and build scripts. Put Persian UI translations in translation catalogs, never inline in source code.
+
+Follow [QML structure](STRUCTURE.md) for the application shell, pages, components, themes, and toast.
+
 The project owner writes the code by default. Agents must obtain the owner's explicit permission before changing any code and may edit only the parts the owner specifies. A roadmap task or a request to inspect code does not grant permission to implement it. If an agent finds a problem outside the requested edits, report it to the owner and leave the code unchanged.
+
+Only the project owner runs builds on any platform. Agents must not start builds, directly or through tests, packaging, or other tools. They may describe build steps and review logs supplied by the owner.
 
 ### Before Making Changes
 
@@ -247,7 +260,7 @@ The project owner writes the code by default. Agents must obtain the owner's exp
 - Keep the UI responsive on a single thread and respect thread affinity for connections/models.
 - Keep changes focused; do not bundle unrelated refactoring, large generated files, or repository-wide formatting.### After the Change
 
-- Run the build and tests corresponding to the change and report the results accurately.
+- Leave the build and any tests that trigger a build to the owner. Report which checks were performed and which build results, if any, the owner provided.
 - For migrations, test both a fresh database and an upgrade from the previous schema.
 - For time-related logic, check UTC/timezone boundaries and half-open intervals.
 - Update documentation, roadmap, and ADRs if any decision or feature changes.

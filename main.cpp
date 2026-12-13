@@ -3,11 +3,21 @@
 #include <QQuickStyle>
 #include <QQmlContext>
 
+#include <version.h>
+#include <uibackend.h>
+
 int main(int argc, char *argv[])
 {
     QGuiApplication app(argc, argv);
+    app.setOrganizationName(QStringLiteral("Verya"));
+    app.setApplicationName(QStringLiteral("RouteLedger"));
+    app.setApplicationVersion(VERSION_STRING);
 
     QQmlApplicationEngine engine;
+
+    uiBackend *myBackend = new uiBackend(&app);
+    engine.rootContext()->setContextProperty(QString("myBackend"),myBackend);
+
     QObject::connect(
         &engine,
         &QQmlApplicationEngine::objectCreationFailed,

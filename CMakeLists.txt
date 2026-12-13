@@ -1,16 +1,13 @@
 cmake_minimum_required(VERSION 3.16)
 
-# ✅ خواندن VERSION از فایل
 file(READ "${CMAKE_SOURCE_DIR}/version.txt" VERSION_STRING)
 string(STRIP "${VERSION_STRING}" VERSION_STRING)
 
-# ✅ تجزیه version به اجزای MAJOR.MINOR.PATCH
 string(REPLACE "." ";" VERSION_LIST ${VERSION_STRING})
 list(GET VERSION_LIST 0 VERSION_MAJOR)
 list(GET VERSION_LIST 1 VERSION_MINOR)
 list(GET VERSION_LIST 2 VERSION_PATCH)
 
-# ✅ محاسبه versionCode (مثلاً: 1.3.0 → 10300)
 math(EXPR VERSION_CODE "${VERSION_MAJOR} * 10000 + ${VERSION_MINOR} * 100 + ${VERSION_PATCH}")
 
 project(RouteLedger VERSION ${VERSION_STRING} LANGUAGES CXX)
@@ -33,10 +30,17 @@ qt_add_executable(RouteLedger
     main.cpp
 )
 
+target_include_directories(RouteLedger PRIVATE "${CMAKE_CURRENT_BINARY_DIR}")
+
 qt_add_qml_module(RouteLedger
     URI RouteLedger
     QML_FILES
         Main.qml
+        theme/LedgerTheme.qml
+        components/AppHeader.qml
+        components/RouteExample.qml
+        components/Toast.qml
+        pages/HomePage.qml
     SOURCES
         uibackend.h uibackend.cpp
 )
