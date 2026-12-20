@@ -16,7 +16,7 @@ int main(int argc, char *argv[])
     QQmlApplicationEngine engine;
 
     uiBackend *myBackend = new uiBackend(&app);
-    engine.rootContext()->setContextProperty(QString("myBackend"),myBackend);
+    engine.setInitialProperties({{"backend", QVariant::fromValue(myBackend)}});
 
     QObject::connect(
         &engine,

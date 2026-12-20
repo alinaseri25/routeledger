@@ -64,6 +64,10 @@ RouteLedger/
 
 ### Schema Rules
 
+- Users manage reusable travel activities such as walking, waiting for a bus, or driving. Future trip legs should reference their stable IDs. Deleted activities remain available for historical references but are excluded from new selections.
+
+- Use one SQLite database in writable application storage for all persistent data, including UI preferences. Places are shared across origins, destinations and stops. Place deletion always sets `deleted=1` without removing the row. See [storage and schema](STRUCTURE.md#local-database).
+
 - Keep the schema in 3NF: store each fact in its proper place, remove unjustified partial/transitive dependencies, and specify relationships with keys.
 - Core entities, exact column names, and final relationships still require domain approval. Stabilize entities based on actual product terminology; the following names are merely for review: trip/route, expense, category, currency, or transport mode.
 - Have a clear primary key, type, and nullability for every table. Define foreign keys for relationships and ensure the execution of `PRAGMA foreign_keys = ON` on every SQLite connection.
@@ -187,7 +191,7 @@ Approved trip entry and arrival flow:
 ### Phase 5 — Local Date and Jalali
 
 **Tasks**
-- Use the existing `QtLibraries/JalaliDate` library (class `QDATEJALALI`) for Gregorian/Jalali calendar conversion in the application layer. Integration is planned for this phase. Keep timezone conversion separate: the library works with calendar dates, while storage uses UTC seconds.
+- The trip picker uses Qt's Gregorian and Jalali calendars for month lengths, localized names and conversions in both directions. This avoids passing invalid month indices to the existing JalaliDate library. Reject ambiguous or nonexistent local input times and persist only UTC seconds.
 - Add local date input/display in forms and filters.
 - Review locale, RTL, digits, and day/month boundaries.
 

@@ -1,3 +1,4 @@
+pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls.Basic
 import "theme" as Style
@@ -12,8 +13,18 @@ ApplicationWindow {
     minimumHeight: 300
     visible: false
     property var layoutConfig: ({})
-    Component.onCompleted: {
-        const stored = myBackend.loadLayout()
+    required property var backend
+    property bool storageReady: false
+    Component.onCompleted: backend.loadLayout()
+    Connections {
+        target: window.backend
+        function onLayoutLoaded(json, ready) {
+            window.storageReady = ready
+            window.restoreLayout(json)
+        }
+        function onLayoutFailed() { toast.showMessage(qsTr("Could not save settings.")) }
+    }
+    function restoreLayout(stored: string): void {
         try {
             const config = JSON.parse(stored)
             if (config !== null && typeof config === "object" && !Array.isArray(config)) {
@@ -30,6 +41,9 @@ ApplicationWindow {
     color: style.canvas
     palette.window: style.canvas
     palette.windowText: style.ink
+    palette.base: style.paper
+    palette.text: style.ink
+    palette.placeholderText: style.muted
     palette.button: style.paper
     palette.buttonText: style.ink
     palette.highlight: style.accent
@@ -40,11 +54,64 @@ ApplicationWindow {
         onThemeRequested: {
             style.toggle()
             window.layoutConfig.themeMode = style.mode
-            myBackend.saveLayout(JSON.stringify(window.layoutConfig))
+            if (window.storageReady)
+                window.backend.saveLayout(JSON.stringify(window.layoutConfig))
             toast.showMessage(style.dark ? qsTr("Dark theme enabled") : qsTr("Light theme enabled"))
         }
     }
-    Pages.HomePage { anchors.fill: parent; theme: style }
+    Pages.HomePage {
+        id: home
+        backend: window.backend
+        persian: (window.layoutConfig.dateLanguage ?? Qt.locale().name.slice(0, 2)) === "fa"
+        onLanguageRequested: {
+            window.layoutConfig = Object.assign({}, window.layoutConfig, {dateLanguage: persian ? "en" : "fa"})
+            if (window.storageReady)
+                window.backend.saveLayout(JSON.stringify(window.layoutConfig))
+        }
+        onMessage: text => toast.showMessage(text)
+        anchors.fill: parent
+        visible: !places.active && !activities.active
+        theme: style
+        storageReady: window.storageReady
+        onPlacesRequested: places.active = true
+        onActivitiesRequested: activities.active = true
+    }
+    Loader {
+        id: activities
+        anchors.fill: parent
+        active: false
+        sourceComponent: Pages.ActivitiesPage {
+            theme: style
+            backend: window.backend
+            onBackRequested: activities.active = false
+            onMessage: text => toast.showMessage(text)
+        }
+    }
+    Loader {
+        id: places
+        anchors.fill: parent
+        active: false
+        sourceComponent: Pages.PlacesPage {
+            theme: style
+            backend: window.backend
+            onBackRequested: places.active = false
+            onMessage: text => toast.showMessage(text)
+        }
+    }
+    onClosing: close => {
+        if (Qt.platform.os === "android" && activities.item) {
+            close.accepted = false
+            const activityPage = activities.item as Pages.ActivitiesPage
+            activityPage.back()
+        } else if (Qt.platform.os === "android" && places.item) {
+            close.accepted = false
+            const currentPage = places.item as Pages.PlacesPage
+            currentPage.back()
+        } else if (Qt.platform.os === "android" && home.draft) {
+            close.accepted = false
+            home.cancel()
+        }
+    }
     Parts.Toast {
         id: toast
         theme: style

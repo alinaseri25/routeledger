@@ -17,7 +17,7 @@ configure_file(version.h.in version.h @ONLY)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-find_package(Qt6 REQUIRED COMPONENTS Quick QuickControls2)
+find_package(Qt6 REQUIRED COMPONENTS Quick QuickControls2 Sql Positioning)
 
 qt_standard_project_setup(REQUIRES 6.10)
 
@@ -28,6 +28,8 @@ endif()
 
 qt_add_executable(RouteLedger
     main.cpp
+    ledgerstore.cpp ledgerstore.h
+    trips.cpp tripcalendar.cpp
 )
 
 target_include_directories(RouteLedger PRIVATE "${CMAKE_CURRENT_BINARY_DIR}")
@@ -38,9 +40,17 @@ qt_add_qml_module(RouteLedger
         Main.qml
         theme/LedgerTheme.qml
         components/AppHeader.qml
-        components/RouteExample.qml
+        components/TripCard.qml
+        components/SearchChoice.qml
+        components/TripCalendar.qml
+        components/TripEditor.qml
         components/Toast.qml
         pages/HomePage.qml
+        pages/PlacesPage.qml
+        pages/ActivitiesPage.qml
+        components/ActivityEditor.qml
+        components/PlaceEditor.qml
+        components/PlaceCard.qml
     SOURCES
         uibackend.h uibackend.cpp
 )
@@ -49,6 +59,9 @@ qt6_add_resources(RouteLedger "qmlchartsgallery"
     PREFIX "/"
     FILES
         version.txt
+        migrations/001_initial.sql
+        migrations/002_travel_activities.sql
+        migrations/003_trips.sql
 )
 
 if(WIN32)
@@ -89,6 +102,8 @@ target_link_libraries(RouteLedger
     PRIVATE
         Qt6::Quick
         Qt6::QuickControls2
+        Qt6::Sql
+        Qt6::Positioning
 )
 
 install(TARGETS RouteLedger

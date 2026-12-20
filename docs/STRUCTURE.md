@@ -8,6 +8,16 @@
 
 ## UI settings persistence
 
-- Store persistent UI choices as one JSON document in the backend's `QSettings`. For example, `{"themeMode":"dark"}` records the user's selection. The theme definitions, colors, and rules remain in `theme/`; no separate JSON file is required.
-- At startup, call `loadLayout()` once, parse the returned JSON, and apply the saved mode to the existing theme before showing the UI. If the mode is missing or invalid, keep the theme's default. Restoring a choice must not trigger a save.
-- When the user switches themes, apply the new mode, update only `themeMode` in the current JSON object, and pass the complete serialized object to `saveLayout(jsonConfig)` to persist it in `QSettings`. Preserve other UI preferences in the same way.
+- Store persistent UI choices as one JSON document in the SQLite `ui_settings` table. Import the previous QSettings layout once when creating the database. Theme definitions remain in `theme/`.
+- At startup, call `loadLayout()` once, wait for `layoutLoaded(json, ready)`, and apply the saved mode before showing the UI. Fall back to the default without saving.
+- Update only the changed field and pass the complete JSON object to `saveLayout(jsonConfig)`.
+
+## Local database
+
+Schema version 3 adds trips and intermediate stops. A trip stores its origin, destination, departure activity and UTC departure second. Arrival remains null until explicitly set. Each stop records the place, UTC second and activity starting there. Order equal timestamps by stop ID. Editing must preserve the time range. Deleting a trip also soft-deletes its stops in the same transaction. Historical references survive catalog removal.
+
+The home page calls `loadTrips()` and `changeTrip(action, data)` through the backend. The storage thread signals `tripsLoaded` and `tripChanged`. Keep editors alive while visiting either catalog and refresh the choices on return. Store the date language in `dateLanguage` in the existing layout JSON.
+
+Schema version 2 adds `travel_activities` via `migrations/002_travel_activities.sql`. Each activity has a stable ID, required name, optional description and 64-bit UTC Unix seconds for creation and last modification. Removal sets `deleted=1` and updates the modification time. Use `searchActivities(term)` to retrieve active entries by name or description, and `saveActivity(record)` or `removeActivity(id)` to manage them. Results arrive through `activitiesLoaded` and `activityChanged`.
+
+The storage thread owns one SQLite connection at `AppDataLocation/RouteLedger.sqlite`. Schema version 1 is defined by `migrations/001_initial.sql`. Places share one list for origins, destinations and intermediate stops. Only the name is required. Coordinates are optional as a pair. Creation and modification times are 64-bit UTC Unix seconds. Removal sets `deleted=1` and updates the modification time. Searches match literal substrings of active names and addresses.

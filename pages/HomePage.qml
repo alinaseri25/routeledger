@@ -1,47 +1,162 @@
+pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls.Basic
 import QtQuick.Layouts
 import "../theme" as Style
 import "../components" as Parts
 
-ScrollView {
+Item {
     id: page
     required property Style.LedgerTheme theme
-    contentWidth: availableWidth
-    clip: true
+    required property bool storageReady
+    required property var backend
+    required property bool persian
+    signal placesRequested()
+    signal activitiesRequested()
+    signal languageRequested()
+    signal message(string text)
+    property var draft: null
+    property bool busy: false
+    property string error: ""
+    property bool loading: true
+    function cancel(): void {
+        if (!busy) {
+            draft = null
+            error = ""
+        }
+    }
+    function submit(action: string, data: var): void {
+        busy = true
+        error = ""
+        backend.changeTrip(action, data)
+    }
+    onStorageReadyChanged: if (storageReady) backend.loadTrips()
+    onVisibleChanged: {
+        if (visible && storageReady) {
+            backend.loadTrips()
+            if (form.item) {
+                const current = form.item as Parts.TripEditor
+                current.refresh()
+            }
+        }
+    }
+    Connections {
+        target: page.backend
+        function onTripsLoaded(rows, success) {
+            page.loading = false
+            if (success)
+                journal.model = rows
+            else
+                page.error = qsTr("Could not read trips.")
+        }
+        function onTripChanged(reason) {
+            page.busy = false
+            if (reason) {
+                page.error = reason
+                return
+            }
+            page.message(page.draft ? qsTr("Trip saved") : qsTr("Removed"))
+            page.cancel()
+        }
+    }
     ColumnLayout {
-        width: Math.min(page.availableWidth, 760)
-        x: (page.availableWidth - width) / 2
-        spacing: 14
-        Item { implicitHeight: 8 }
-        Label {
-            Layout.leftMargin: page.theme.gutter
-            text: qsTr("TRAVEL JOURNAL")
-            font.bold: true
-            font.letterSpacing: 1.6
-            color: page.theme.accent
+        anchors.fill: parent
+        anchors.margins: 14
+        visible: !page.draft
+        enabled: !page.busy
+        spacing: 8
+        RowLayout {
+            Label {
+                text: qsTr("My trips")
+                font.pixelSize: 26
+                font.bold: true
+                Layout.fillWidth: true
+            }
+            Button {
+                text: qsTr("+ New trip")
+                highlighted: true
+                enabled: page.storageReady
+                onClicked: {
+                    page.error = ""
+                    page.draft = {action: "create"}
+                }
+            }
         }
-        Label {
-            Layout.leftMargin: page.theme.gutter
-            text: qsTr("My trips")
-            font.pixelSize: 36
-            font.bold: true
-            color: page.theme.ink
+        Flow {
+            Layout.fillWidth: true
+            spacing: 4
+            Button { text: qsTr("Places"); enabled: page.storageReady; onClicked: page.placesRequested() }
+            Button { text: qsTr("Activities"); enabled: page.storageReady; onClicked: page.activitiesRequested() }
+            Button {
+                text: page.persian ? qsTr("FA · Jalali") : qsTr("EN · Gregorian")
+                Accessible.name: qsTr("Switch date language")
+                onClicked: page.languageRequested()
+            }
         }
         Label {
             Layout.fillWidth: true
-            Layout.leftMargin: page.theme.gutter
-            Layout.rightMargin: page.theme.gutter
-            text: qsTr("No recorded trips yet. Explore the example below to see the stops, travel time and fares for a trip.")
-            color: page.theme.muted
             wrapMode: Text.Wrap
+            visible: !page.storageReady || !!page.error || journal.count === 0
+            text: !page.storageReady ? qsTr("Could not open local storage. Check free space and restart.")
+                  : page.error || (page.loading ? qsTr("Loading trips...") : qsTr("Create your first trip to start a journal."))
         }
-        Parts.RouteExample {
-            theme: page.theme
+        ListView {
+            id: journal
             Layout.fillWidth: true
-            Layout.leftMargin: page.theme.gutter
-            Layout.rightMargin: page.theme.gutter
+            Layout.fillHeight: true
+            spacing: 12
+            clip: true
+            ScrollBar.vertical: ScrollBar {}
+            delegate: Parts.TripCard {
+                id: card
+                required property var modelData
+                width: journal.width
+                theme: page.theme
+                backend: page.backend
+                persian: page.persian
+                trip: modelData
+                onRequest: (action, stop) => {
+                    page.error = ""
+                    if (action === "deleteTrip" || action === "deleteStop") {
+                        confirm.tripId = card.trip.id
+                        confirm.stopId = stop?.id ?? ""
+                        confirm.open()
+                    } else {
+                        page.draft = {action: action, trip: card.trip, stop: stop}
+                    }
+                }
+            }
         }
-        Item { implicitHeight: page.theme.gutter }
+    }
+    Loader {
+        anchors.fill: parent
+        anchors.margins: 14
+        active: !!page.draft
+        id: form
+        sourceComponent: Parts.TripEditor {
+            id: editor
+            draft: page.draft ?? ({})
+            theme: page.theme
+            backend: page.backend
+            persian: page.persian
+            busy: page.busy
+            error: page.error
+            onReadFailed: page.error = qsTr("Could not load places or activities.")
+            onManagePlaces: page.placesRequested()
+            onManageActivities: page.activitiesRequested()
+            onCancel: page.cancel()
+            onSubmit: data => page.submit(page.draft.action, data)
+        }
+    }
+    Dialog {
+        id: confirm
+        property string tripId
+        property string stopId
+        anchors.centerIn: parent
+        width: Math.min(340, page.width - 24)
+        modal: true
+        title: stopId ? qsTr("Delete this stop?") : qsTr("Delete trip and its stops?")
+        standardButtons: Dialog.Yes | Dialog.No
+        onAccepted: page.submit(stopId ? "deleteStop" : "deleteTrip", {trip: tripId, stop: stopId})
     }
 }
