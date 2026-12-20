@@ -12,6 +12,12 @@
 - At startup, call `loadLayout()` once, wait for `layoutLoaded(json, ready)`, and apply the saved mode before showing the UI. Fall back to the default without saving.
 - Update only the changed field and pass the complete JSON object to `saveLayout(jsonConfig)`.
 
+## JSON transfer
+
+The backend exports a RouteLedger JSON document with version 1, schema 3, scope and tables. Scope is a table name or `all`. All rows, including soft-deleted records, retain their timestamps. Trip exports carry referenced catalog records; stop exports also carry parent trips. Use the database scope for a complete snapshot including settings.
+
+Import requires the matching scope. Names are compared after whitespace normalization, Unicode NFC and case folding, including duplicates within a file. For places and activities, choose another copy or reuse the existing record (active first, then lowest ID). Cancel discards the entire pending import. Trip imports always append. Stop-only imports reuse a matching parent by route, initial activity, times and deletion flag, or create one. Settings merge by key with incoming values taking precedence. Foreign keys are remapped; invalid references or write failures roll back the transaction. Importing a snapshot is additive, not a replacement restore.
+
 ## Local database
 
 Schema version 3 adds trips and intermediate stops. A trip stores its origin, destination, departure activity and UTC departure second. Arrival remains null until explicitly set. Each stop records the place, UTC second and activity starting there. Order equal timestamps by stop ID. Editing must preserve the time range. Deleting a trip also soft-deletes its stops in the same transaction. Historical references survive catalog removal.

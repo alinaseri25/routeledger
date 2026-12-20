@@ -4,6 +4,7 @@
 #include <QObject>
 #include <QThread>
 #include <QVariant>
+#include <QUrl>
 
 class uiBackend : public QObject
 {
@@ -26,6 +27,8 @@ public:
     Q_INVOKABLE void saveActivity(const QVariantMap &activity);
     Q_INVOKABLE void removeActivity(const QString &id);
     Q_INVOKABLE void loadTrips();
+    Q_INVOKABLE void transfer(const QUrl &url, const QString &scope, bool importing);
+    Q_INVOKABLE void resolveImport(const QVariantList &answers);
     Q_INVOKABLE void changeTrip(const QString &action, const QVariantMap &data);
     Q_INVOKABLE QVariantMap calendarMonth(qint64 seconds, bool persian, int offset) const;
     Q_INVOKABLE QString localTime(int year, int month, int day, int hour, int minute, bool persian) const;
@@ -40,6 +43,8 @@ signals:
     void activityChanged(QString error);
     void tripsLoaded(QVariantList rows, bool success);
     void tripChanged(QString error);
+    void duplicatesFound(QVariantList conflicts);
+    void transferDone(QString error, QString layout);
 
 private:
     QThread storageThread;

@@ -14,6 +14,7 @@ Item {
     signal placesRequested()
     signal activitiesRequested()
     signal languageRequested()
+    signal transferRequested(int index)
     signal message(string text)
     property var draft: null
     property bool busy: false
@@ -87,6 +88,8 @@ Item {
             spacing: 4
             Button { text: qsTr("Places"); enabled: page.storageReady; onClicked: page.placesRequested() }
             Button { text: qsTr("Activities"); enabled: page.storageReady; onClicked: page.activitiesRequested() }
+            Button { text: qsTr("Trips JSON"); enabled: page.storageReady; onClicked: page.transferRequested(3) }
+            Button { text: qsTr("Database JSON"); enabled: page.storageReady; onClicked: page.transferRequested(0) }
             Button {
                 text: page.persian ? qsTr("FA · Jalali") : qsTr("EN · Gregorian")
                 Accessible.name: qsTr("Switch date language")

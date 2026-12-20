@@ -14,6 +14,8 @@ uiBackend::uiBackend(QObject *parent)
     connect(store, &LedgerStore::activityChanged, this, &uiBackend::activityChanged);
     connect(store, &LedgerStore::tripsLoaded, this, &uiBackend::tripsLoaded);
     connect(store, &LedgerStore::tripChanged, this, &uiBackend::tripChanged);
+    connect(store, &LedgerStore::duplicatesFound, this, &uiBackend::duplicatesFound);
+    connect(store, &LedgerStore::transferDone, this, &uiBackend::transferDone);
     storageThread.start();
 }
 
@@ -22,6 +24,16 @@ uiBackend::~uiBackend()
     QMetaObject::invokeMethod(store, [] {}, Qt::BlockingQueuedConnection);
     storageThread.quit();
     storageThread.wait();
+}
+
+void uiBackend::transfer(const QUrl &url, const QString &scope, bool importing)
+{
+    QMetaObject::invokeMethod(store, &LedgerStore::transfer, url, scope, importing);
+}
+
+void uiBackend::resolveImport(const QVariantList &answers)
+{
+    QMetaObject::invokeMethod(store, &LedgerStore::resolveImport, answers);
 }
 
 void uiBackend::loadTrips()

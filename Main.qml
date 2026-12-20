@@ -61,6 +61,7 @@ ApplicationWindow {
     }
     Pages.HomePage {
         id: home
+        onTransferRequested: index => transferPanel.choose(index)
         backend: window.backend
         persian: (window.layoutConfig.dateLanguage ?? Qt.locale().name.slice(0, 2)) === "fa"
         onLanguageRequested: {
@@ -81,6 +82,7 @@ ApplicationWindow {
         anchors.fill: parent
         active: false
         sourceComponent: Pages.ActivitiesPage {
+            onTransferRequested: transferPanel.choose(2)
             theme: style
             backend: window.backend
             onBackRequested: activities.active = false
@@ -92,13 +94,37 @@ ApplicationWindow {
         anchors.fill: parent
         active: false
         sourceComponent: Pages.PlacesPage {
+            onTransferRequested: transferPanel.choose(1)
             theme: style
             backend: window.backend
             onBackRequested: places.active = false
             onMessage: text => toast.showMessage(text)
         }
     }
+    Parts.JsonTransfer {
+        id: transferPanel
+        backend: window.backend
+        onImported: layout => {
+            if (layout)
+                window.restoreLayout(layout)
+            window.backend.loadTrips()
+            if (places.item) {
+                const catalog = places.item as Pages.PlacesPage
+                catalog.refresh()
+            }
+            if (activities.item) {
+                const catalog = activities.item as Pages.ActivitiesPage
+                catalog.refresh()
+            }
+        }
+    }
     onClosing: close => {
+        if (transferPanel.visible) {
+            close.accepted = false
+            if (!transferPanel.busy)
+                transferPanel.close()
+            return
+        }
         if (Qt.platform.os === "android" && activities.item) {
             close.accepted = false
             const activityPage = activities.item as Pages.ActivitiesPage

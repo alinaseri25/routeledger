@@ -30,6 +30,7 @@ qt_add_executable(RouteLedger
     main.cpp
     ledgerstore.cpp ledgerstore.h
     trips.cpp tripcalendar.cpp
+    jsontransfer.cpp
 )
 
 target_include_directories(RouteLedger PRIVATE "${CMAKE_CURRENT_BINARY_DIR}")
@@ -44,6 +45,7 @@ qt_add_qml_module(RouteLedger
         components/SearchChoice.qml
         components/TripCalendar.qml
         components/TripEditor.qml
+        components/JsonTransfer.qml
         components/Toast.qml
         pages/HomePage.qml
         pages/PlacesPage.qml

@@ -83,7 +83,7 @@ RouteLedger/
 - Define the data migration path and failure/rollback behavior prior to destructive changes.
 - The application must report locked file paths, invalid paths, full disks, DB corruption, and migration failures in a controlled manner.
 - Input data must be stored using prepared statements; queries must not be constructed by concatenating input strings.
-- A later milestone must support creating and restoring a consistent database backup and moving the database between installations, including desktop to Android and Android to desktop. The format, workflow, and supported schema versions remain open. Copying a database file during active writes does not guarantee a valid backup.
+- Export a consistent JSON snapshot of all tables or a selected table and its dependencies. Imports merge data in one transaction. See [JSON transfer](STRUCTURE.md#json-transfer).
 
 ## 5. Analysis and Reports
 
@@ -280,7 +280,7 @@ Only the project owner runs builds on any platform. Agents must not start builds
 | Final entities and fields | Requires RouteLedger's actual terminology and workflows |
 | Currency, multi-currency, and amount precision | Requires a decision prior to the expense schema |
 | Report timezone | Device timezone or fixed user preference; needs a decision |
-| Backup, restore, and database transfer | Required later; format, compatibility policy, and user workflow remain open |
+| Backup, restore, and database transfer | JSON v1 supports schema 3. Cross-device verification and future schema compatibility remain open. |
 | Hard delete, soft delete, and retention | Needs a decision based on recovery and reporting requirements |
 | Default language/locale and user preferences | Needs a decision; Jalali in the application layer is definite |
 | V1 charts and metrics | To be prioritized after defining primary product analytical questions |

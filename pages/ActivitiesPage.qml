@@ -10,6 +10,7 @@ Item {
     required property Style.LedgerTheme theme
     required property var backend
     signal backRequested()
+    signal transferRequested()
     signal message(string text)
     property var selected: null
     property bool busy: false
@@ -58,6 +59,7 @@ Item {
         RowLayout {
             Button { text: qsTr("Back"); enabled: !page.busy; onClicked: page.back() }
             Item { Layout.fillWidth: true }
+            Button { text: qsTr("JSON"); enabled: !page.busy; onClicked: page.transferRequested() }
             Button {
                 text: qsTr("+ New activity")
                 highlighted: true
