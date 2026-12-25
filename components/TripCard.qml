@@ -11,10 +11,17 @@ Rectangle {
     required property bool persian
     required property Style.LedgerTheme theme
     signal request(string action, var stop)
-    color: theme.paper
-    border.color: theme.line
+    signal toggled(bool open)
+    property bool expanded: false
+    color: expanded ? theme.paperSelected : theme.paper
+    border.color: expanded ? theme.accent : theme.line
+    border.width: expanded ? 2 : 1
     radius: theme.corner
     implicitHeight: body.implicitHeight + 28
+    MouseArea {
+        anchors.fill: parent
+        onClicked: card.toggled(!card.expanded)
+    }
     ColumnLayout {
         id: body
         anchors { left: parent.left; right: parent.right; top: parent.top; margins: 14 }
@@ -60,15 +67,15 @@ Rectangle {
             }
             Button {
                 id: more
-                checkable: true
-                text: checked ? qsTr("Hide details") : qsTr("Details (%1)").arg(card.trip.stops.length)
+                text: card.expanded ? qsTr("Hide details") : qsTr("Details (%1)").arg(card.trip.stops.length)
+                onClicked: card.toggled(!card.expanded)
             }
         }
         ColumnLayout {
-            visible: more.checked
+            visible: card.expanded
             Layout.fillWidth: true
             Repeater {
-                model: more.checked ? card.trip.stops : []
+                model: card.expanded ? card.trip.stops : []
                 delegate: ColumnLayout {
                     id: entry
                     required property var modelData

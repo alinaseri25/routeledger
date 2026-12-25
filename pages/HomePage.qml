@@ -20,6 +20,7 @@ Item {
     property bool busy: false
     property string error: ""
     property bool loading: true
+    property string expandedTripId: ""
     function cancel(): void {
         if (!busy) {
             draft = null
@@ -45,10 +46,15 @@ Item {
         target: page.backend
         function onTripsLoaded(rows, success) {
             page.loading = false
-            if (success)
+            if (success) {
+                const keepY = journal.contentY
                 journal.model = rows
-            else
+                Qt.callLater(() => {
+                    journal.contentY = Math.min(keepY, Math.max(0, journal.contentHeight - journal.height))
+                })
+            } else {
                 page.error = qsTr("Could not read trips.")
+            }
         }
         function onTripChanged(reason) {
             page.busy = false
@@ -118,6 +124,10 @@ Item {
                 backend: page.backend
                 persian: page.persian
                 trip: modelData
+                expanded: page.expandedTripId === card.trip.id
+                onToggled: open => {
+                    page.expandedTripId = open ? card.trip.id : ""
+                }
                 onRequest: (action, stop) => {
                     page.error = ""
                     if (action === "deleteTrip" || action === "deleteStop") {
@@ -125,6 +135,7 @@ Item {
                         confirm.stopId = stop?.id ?? ""
                         confirm.open()
                     } else {
+                        page.expandedTripId = card.trip.id
                         page.draft = {action: action, trip: card.trip, stop: stop}
                     }
                 }
@@ -160,6 +171,10 @@ Item {
         modal: true
         title: stopId ? qsTr("Delete this stop?") : qsTr("Delete trip and its stops?")
         standardButtons: Dialog.Yes | Dialog.No
-        onAccepted: page.submit(stopId ? "deleteStop" : "deleteTrip", {trip: tripId, stop: stopId})
+        onAccepted: {
+            if (!stopId && page.expandedTripId === tripId)
+                page.expandedTripId = ""
+            page.submit(stopId ? "deleteStop" : "deleteTrip", {trip: tripId, stop: stopId})
+        }
     }
 }
