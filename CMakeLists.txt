@@ -64,6 +64,7 @@ qt6_add_resources(RouteLedger "qmlchartsgallery"
         migrations/001_initial.sql
         migrations/002_travel_activities.sql
         migrations/003_trips.sql
+        assets/icon-256.png
 )
 
 if(WIN32)

@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2E7E53"/>
+      <stop offset="1" stop-color="#1B5434"/>
+    </linearGradient>
+    <mask id="routeHoles" maskUnits="userSpaceOnUse" x="0" y="0" width="256" height="256">
+      <rect x="0" y="0" width="256" height="256" fill="#ffffff"/>
+      <circle cx="68" cy="188" r="8.5" fill="#000000"/>
+      <circle cx="125" cy="141" r="8.5" fill="#000000"/>
+    </mask>
+    <mask id="pinHole" maskUnits="userSpaceOnUse" x="0" y="0" width="256" height="256">
+      <rect x="0" y="0" width="256" height="256" fill="#ffffff"/>
+      <circle cx="181" cy="74" r="10" fill="#000000"/>
+    </mask>
+  </defs>
+
+  <!-- Rounded app tile -->
+  <rect x="0" y="0" width="256" height="256" rx="56" ry="56" fill="url(#bg)"/>
+
+  <!-- Route path with waypoint cut-outs -->
+  <g mask="url(#routeHoles)">
+    <path d="M68 188 C68 138 181 144 181 92" fill="none" stroke="#F3F5EF"
+          stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <!-- Waypoint rings (origin and intermediate stop) -->
+  <circle cx="68" cy="188" r="12.5" fill="none" stroke="#F3F5EF" stroke-width="8"/>
+  <circle cx="125" cy="141" r="12.5" fill="none" stroke="#F3F5EF" stroke-width="8"/>
+
+  <!-- Destination pin -->
+  <g mask="url(#pinHole)">
+    <circle cx="181" cy="74" r="23" fill="#F3F5EF"/>
+    <polygon points="165,89 197,89 181,116" fill="#F3F5EF"/>
+  </g>
+</svg>

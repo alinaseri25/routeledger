@@ -59,6 +59,7 @@ RouteLedger/
 ├── pages/                    # HomePage, PlacesPage, ActivitiesPage
 ├── components/               # Reusable QML: editors, cards, calendar, transfer, toast...
 ├── theme/LedgerTheme.qml     # Semantic colors + light/dark/system mode
+├── assets/                   # App icon: icon.svg (source) + icon-256/512/1024.png
 ├── android/                  # Android packaging (manifest, gradle, Kotlin sources)
 ├── docs/                     # ROADMAP.md, STRUCTURE.md
 ├── importedcontent/          # Optional Figma-to-Qt download hook (empty)
@@ -67,6 +68,8 @@ RouteLedger/
 ```
 
 > Note: `components/RouteExample.qml` is a leftover design sample — it is **not** registered in `CMakeLists.txt` and not referenced by `Main.qml`.
+
+**App icon.** `assets/icon.svg` is the vector source; `assets/icon-256.png` is embedded as a Qt resource (`:/assets/icon-256.png`) and applied via `QGuiApplication::setWindowIcon` in `main.cpp` (desktop window/taskbar icon). On Android the manifest points at `@mipmap/icon`, served from `android/res/mipmap-{ldpi…xxxhdpi}/icon.png` (36/48/72/96/144/192 px), all downscaled from `assets/icon-1024.png`.
 
 ---
 
